@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ultimate 3D Calculator</title>
+  <style>
+    /* ========== GLOBAL STYLES ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 2000px;
+      overflow: hidden;
+    }
+
+    /* Subtle floating particles */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: moveStars 60s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes moveStars {
+      from { transform: translate(0, 0); }
+      to { transform: translate(-200px, -200px); }
+    }
+
+    /* ========== CALCULATOR CONTAINER ========== */
+    .calculator {
+      position: relative;
+      width: 380px;
+      padding: 25px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(25px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6),
+                  inset 0 2px 10px rgba(255,255,255,0.2);
+      transform-style: preserve-3d;
+      transform: rotateX(15deg) rotateY(-15deg);
+      transition: transform 2s cubic-bezier(0.19, 1, 0.22, 1);
+      z-index: 1;
+    }
+
+    .calculator:hover {
+      transform: rotateX(0deg) rotateY(0deg) scale(1.05);
+    }
+
+    /* Glow aura */
+    .calculator::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      right: -20px;
+      bottom: -20px;
+      border-radius: 40px;
+      background: conic-gradient(from 180deg, #00c6ff, #ff4b2b, #ff416c, #00c6ff);
+      filter: blur(60px);
+      opacity: 0.3;
+      z-index: -1;
+      animation: glowSpin 15s linear infinite;
+    }
+
+    @keyframes glowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ========== DISPLAY ========== */
+    .display {
+      width: 100%;
+      height: 90px;
+      border: none;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+      text-align: right;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.4);
+      outline: none;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(255,255,255,0.6);
+      transform: translateZ(30px);
+    }
+
+    /* ========== KEYS GRID ========== */
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    button {
+      height: 75px;
+      border: none;
+      border-radius: 18px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+      transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1.25);
+      transform-style: preserve-3d;
+      transform: translateZ(20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3), transparent 60%);
+      transform: translate(-50%, -50%) scale(0);
+      border-radius: 50%;
+      transition: transform 0.4s ease;
+      pointer-events: none;
+    }
+
+    button:hover::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    button:hover {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+    }
+
+    button:active {
+      transform: translateY(2px) scale(0.95);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.9);
+    }
+
+    /* Special styles */
+    .operator {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    }
+
+    .equal {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+    }
+
+    .clear {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+    }
+
+    .delete {
+      background: linear-gradient(135deg, #8e2de2, #4a00e0);
+    }
+
+    /* Neon edge for operators */
+    .operator, .equal, .clear, .delete {
+      text-shadow: 0 0 8px rgba(255,255,255,0.9);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="calculator" id="calc">
+    <input type="text" class="display" id="display" disabled>
+    <div class="keys">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="delete" onclick="deleteLast()">⌫</button>
+      <button class="operator" onclick="appendValue('/')">÷</button>
+      <button class="operator" onclick="appendValue('*')">×</button>
+      
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button class="operator" onclick="appendValue('-')">−</button>
+      
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('+')">+</button>
+      
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('.')">.</button>
+      
+      <button onclick="appendValue('0')">0</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const calculator = document.getElementById("calc");
+
+    function appendValue(value) {
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = "";
+    }
+
+    function deleteLast() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    function calculate() {
+      try {
+        display.value = eval(display.value) || "";
+      } catch {
+        display.value = "Error"; 
+      }
+    }
+
+    /* Keyboard support */
+    document.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || ["+", "-", "*", "/", "."].includes(e.key)) {
+        appendValue(e.key);
+      } else if (e.key === "Enter") {
+        calculate();
+      } else if (e.key === "Backspace") {
+        deleteLast();
+      } else if (e.key.toLowerCase() === "c") {
+        clearDisplay();
+      }
+    });
+
+    /* Subtle tilt effect on mouse move */
+    document.addEventListener("mousemove", (e) => {
+      let x = (window.innerWidth / 2 - e.pageX) / 25;
+      let y = (window.innerHeight / 2 - e.pageY) / 25;
+      calculator.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
+    });
+  </script>
+</body>
+</html>
